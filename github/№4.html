@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Генератор цитат</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; max-width: 500px; margin: 0 auto; }
+        blockquote { font-size: 20px; font-style: italic; border-left: 4px solid #ccc; padding-left: 15px; margin: 20px 0; }
+        .author { text-align: right; font-weight: bold; }
+        .controls { display: flex; gap: 10px; margin-top: 20px; }
+        button { padding: 10px 15px; cursor: pointer; }
+        #counter { margin-top: 20px; color: gray; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <h1>Генератор цитат</h1>
+    
+    <blockquote id="quote-text">Нажмите кнопку, чтобы получить цитату...</blockquote>
+    <div id="quote-author" class="author"></div>
+
+    <div class="controls">
+        <button id="btn-new">Новая цитата</button>
+        <button id="btn-copy">Копировать</button>
+    </div>
+
+    <div id="counter">Загружено цитат: 0</div>
+
+    <script>
+        const quoteText = document.getElementById("quote-text");
+        const quoteAuthor = document.getElementById("quote-author");
+        const btnNew = document.getElementById("btn-new");
+        const btnCopy = document.getElementById("btn-copy");
+        const counterEl = document.getElementById("counter");
+        
+        let loadedCount = 0;
+
+        async function loadQuote() {
+            quoteText.textContent = "Загрузка...";
+            quoteAuthor.textContent = "";
+            
+            try {
+                const resp = await fetch("https://api.quotable.io/random");
+                if (!resp.ok) throw new Error("Ошибка сети");
+                const data = await resp.json();
+                
+                quoteText.textContent = `"${data.content}"`;
+                quoteAuthor.textContent = `— ${data.author}`;
+                
+                loadedCount++;
+                counterEl.textContent = `Загружено цитат: ${loadedCount}`;
+            } catch (error) {
+                quoteText.textContent = "Не удалось загрузить цитату.";
+                quoteAuthor.textContent = "";
+            }
+        }
+
+        btnNew.addEventListener("click", loadQuote);
+
+        btnCopy.addEventListener("click", async () => {
+            const textToCopy = `${quoteText.textContent} ${quoteAuthor.textContent}`;
+            try {
+                await navigator.clipboard.writeText(textToCopy);
+                const originalText = btnCopy.textContent;
+                btnCopy.textContent = "Скопировано!";
+                setTimeout(() => btnCopy.textContent = originalText, 2000);
+            } catch (err) {
+                alert("Не удалось скопировать");
+            }
+        });
+    </script>
+</body>
+</html>

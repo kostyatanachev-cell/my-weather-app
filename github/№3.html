@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Случайное фото</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 20px; }
+        img { max-width: 100%; height: auto; border-radius: 10px; margin-top: 20px; display: none; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+        #status { margin-top: 10px; color: gray; }
+    </style>
+</head>
+<body>
+    <h1>Случайное фото</h1>
+    <button id="btn">Загрузить фото</button>
+    <div id="status"></div>
+    <img id="photo" alt="Случайное фото">
+
+    <script>
+        const btn = document.getElementById("btn");
+        const photo = document.getElementById("photo");
+        const status = document.getElementById("status");
+
+        btn.addEventListener("click", () => {
+            status.textContent = "Загрузка...";
+            photo.style.display = "none";
+            
+            // Добавляем случайный параметр, чтобы браузер не кешировал картинку
+            const url = "https://picsum.photos/600/400?random=" + Math.random();
+            
+            photo.onload = () => {
+                status.textContent = "";
+                photo.style.display = "block";
+            };
+            
+            photo.onerror = () => {
+                status.textContent = "Ошибка при загрузке фото";
+            };
+            
+            photo.src = url;
+        });
+    </script>
+</body>
+</html>

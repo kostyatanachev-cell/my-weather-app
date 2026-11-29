@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Факт о кошках</title>
+</head>
+<body>
+    <h1>Факт о кошках</h1>
+    <p id="fact">Нажми на кнопку, чтобы узнать факт</p>
+    <button id="btn">Новый факт</button>
+
+    <script>
+        const btn = document.getElementById("btn");
+        const factP = document.getElementById("fact");
+
+        btn.addEventListener("click", async () => {
+            factP.textContent = "Загрузка...";
+            try {
+                const response = await fetch("https://catfact.ninja/fact");
+                if (!response.ok) throw new Error("Ошибка сервера");
+                const data = await response.json();
+                factP.textContent = data.fact;
+            } catch (error) {
+                factP.textContent = "Не удалось загрузить факт: " + error.message;
+            }
+        });
+    </script>
+</body>
+</html>

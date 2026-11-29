@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Конвертер валют</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        .box { display: flex; gap: 10px; flex-direction: column; max-width: 300px; }
+        input, select, button { padding: 10px; font-size: 16px; }
+        #result { margin-top: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Конвертер валют</h1>
+    <div class="box">
+        <input type="number" id="amount" placeholder="Сумма в RUB" value="1000">
+        <select id="currency">
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+            <option value="CNY">CNY</option>
+        </select>
+        <button id="btn">Конвертировать</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const btn = document.getElementById("btn");
+        const result = document.getElementById("result");
+
+        btn.addEventListener("click", async () => {
+            const amount = parseFloat(document.getElementById("amount").value);
+            const currency = document.getElementById("currency").value;
+            
+            if (isNaN(amount) || amount <= 0) {
+                result.textContent = "Введите корректную сумму";
+                return;
+            }
+
+            result.textContent = "Загрузка...";
+            try {
+                const resp = await fetch("https://open.er-api.com/v6/latest/RUB");
+                const data = await resp.json();
+                
+                if (!data.rates || !data.rates[currency]) {
+                    throw new Error("Нет данных для этой валюты");
+                }
+                
+                const rate = data.rates[currency];
+                const converted = (amount * rate).toFixed(2);
+                result.textContent = `${amount} RUB = ${converted} ${currency}`;
+            } catch (error) {
+                result.textContent = "Ошибка: " + error.message;
+            }
+        });
+    </script>
+</body>
+</html>
